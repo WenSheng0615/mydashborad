@@ -3,6 +3,7 @@ let layoutMode = 'grid';
 let currentFilesData = [];
 let folderStack = [];
 
+// 點擊空白處清除預覽
 function handleContainerClick(event) {
     if (event.target.classList.contains('grid-files') ||
         event.target.classList.contains('file-container-wrapper') ||
@@ -34,19 +35,28 @@ async function applyFilters() {
 async function loadFiles(fid = 'root', q = '', type = '') {
     const c = document.getElementById('file-container');
     const btnBack = document.getElementById('btn-back');
-    c.innerHTML = '<p style="text-align:center; padding:50px; color:#666;">讀取中...</p>';
-    if (fid !== 'root') btnBack.disabled = false; else btnBack.disabled = true;
 
-    let url = `/api/drive/files?folder_id=${fid}&query=${q}&file_type=${type}`;
+    // ★ 優化：漂亮的載入動畫 ★
+    c.innerHTML = `
+        <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#888;">
+            <i class="fa-solid fa-circle-notch fa-spin" style="font-size:2rem; margin-bottom:10px; color:var(--accent);"></i>
+            <p>讀取中...</p>
+        </div>`;
+
+    if (fid !== 'root') btnBack.disabled = false; else btnBack.disabled = true;
     currentFolderId = fid;
 
     try {
-        const res = await fetch(url);
+        const res = await fetch(`/api/drive/files?folder_id=${fid}&query=${q}&file_type=${type}`);
         const data = await res.json();
 
-        // 錯誤處理
         if (data.error && data.error.includes("Login")) {
-            c.innerHTML = '<p style="text-align:center; color:red;">請先登入 Google</p>';
+            c.innerHTML = `
+                <div style="text-align:center; padding:50px; color:#ff4d4f;">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; margin-bottom:10px;"></i>
+                    <p>請先登入 Google 帳號</p>
+                    <button class="btn-tool" style="width:auto; padding:5px 15px; margin-top:10px;" onclick="checkLogin(true)">登入</button>
+                </div>`;
             return;
         }
 
@@ -54,23 +64,30 @@ async function loadFiles(fid = 'root', q = '', type = '') {
         if (sourceSpan) sourceSpan.innerText = data.source === 'redis' ? '⚡ Redis' : '🐢 Google';
 
         currentFilesData = data.files || [];
-        if (!currentFilesData.length) { c.innerHTML = '<p style="text-align:center; color:#666;">無檔案</p>'; return; }
+        if (!currentFilesData.length) {
+            c.innerHTML = `
+                <div style="text-align:center; padding:50px; color:#666;">
+                    <i class="fa-regular fa-folder-open" style="font-size:3rem; margin-bottom:10px; opacity:0.5;"></i>
+                    <p>此資料夾為空</p>
+                </div>`;
+            return;
+        }
         renderFiles(currentFilesData);
-    } catch (e) { console.error(e); c.innerHTML = '讀取錯誤'; }
+    } catch (e) { c.innerHTML = '<p style="text-align:center; color:red;">連線錯誤</p>'; }
 }
 
 function renderFiles(files) {
     const c = document.getElementById('file-container');
-    c.className = layoutMode === 'grid' ? 'grid-files' : 'list-files'; // 確保 class 正確
+    c.className = layoutMode === 'grid' ? 'grid-files' : 'list-files';
     let html = '';
 
     files.forEach((f, idx) => {
         let iconHtml = '';
         const isFolder = f.mimeType.includes('folder');
 
-        const iconClass = getFileIconClass(f.mimeType);
-        const iconColor = getFileIconColor(f.mimeType);
-        iconHtml = `<i class="${iconClass}" style="color:${iconColor}"></i>`;
+        const iconUrl = getIconUrl(f.mimeType, f.name);
+        iconHtml = `<img src="${iconUrl}" class="file-icon" alt="icon">`;
+
 
         html += `
             <div class="file-card" id="file-${idx}" onclick="selectFile(${idx})" ondblclick="dblClick(${idx})">
@@ -88,25 +105,22 @@ function selectFile(idx) {
 
     const f = currentFilesData[idx];
     const isFolder = f.mimeType.includes('folder');
-    let preview = '';
-    if (f.thumbnailLink && !isFolder) {
-        preview = `<img src="${f.thumbnailLink.replace('s220', 's600')}" referrerpolicy="no-referrer">`;
-    } else {
-        const iconClass = getFileIconClass(f.mimeType);
-        const iconColor = getFileIconColor(f.mimeType);
-        preview = `<i class="${iconClass}" style="font-size:4rem; color:${iconColor}"></i>`;
-    }
+    let preview = f.thumbnailLink && !isFolder ?
+        `<img src="${f.thumbnailLink.replace('s220', 's600')}" referrerpolicy="no-referrer">` :
+        `<img src="${getIconUrl(f.mimeType, f.name)}" style="width:120px; height:120px; object-fit:contain;">`;
+
+    let statusText = f.thumbnailLink ? "可預覽" : "無預覽";
 
     document.getElementById('preview-area').innerHTML = `
         <div class="preview-content">
             <div class="preview-image-box">${preview}</div>
-            <div style="text-align:center;font-weight:bold;margin-bottom:20px;word-break:break-all;">${f.name}</div>
-            <div class="preview-details">
+            <div style="text-align:center; font-weight:bold; margin-bottom:20px; word-break:break-all;">${f.name}</div>
+            <div class="preview-details" style="flex:1;">
                 <div class="detail-row"><span class="detail-label">類型</span><span>${isFolder ? 'Folder' : f.mimeType.split('/').pop()}</span></div>
                 <div class="detail-row"><span class="detail-label">修改</span><span>${new Date(f.modifiedTime).toLocaleDateString()}</span></div>
             </div>
-            <div style="display:flex;gap:10px;margin-top:20px;">
-                <button class="btn-preview-action btn-primary" onclick="dblClick(${idx})">開啟</button>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-preview-action btn-primary" onclick="window.open('${f.webViewLink}','_blank')">開啟</button>
                 <button class="btn-preview-action btn-secondary" onclick="deleteFile('${f.id}', event)">刪除</button>
             </div>
         </div>`;
@@ -120,47 +134,66 @@ function dblClick(idx) {
 
 function goUpFolder() { if (folderStack.length) loadFiles(folderStack.pop()); else loadFiles('root'); }
 
-// ★ 修復：上傳後重新載入 ★
+// ★★★ 上傳優化 (無 Alert，改用 UI 狀態) ★★★
 async function uploadFile() {
     const fileInput = document.getElementById('file-upload');
     const file = fileInput.files[0];
     if (!file) return;
+
     const fd = new FormData();
     fd.append('file', file);
     fd.append('folder_id', currentFolderId);
 
-    alert('上傳中，請稍候...');
-    await fetch('/api/drive/upload', { method: 'POST', body: fd });
+    // 顯示上傳中狀態
+    const c = document.getElementById('file-container');
+    c.innerHTML = `
+        <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--accent);">
+            <i class="fa-solid fa-cloud-arrow-up fa-spin" style="font-size:3rem; margin-bottom:15px;"></i>
+            <p>正在上傳檔案...</p>
+        </div>`;
 
-    fileInput.value = ''; // 清空 input
+    try {
+        await fetch('/api/drive/upload', { method: 'POST', body: fd });
+    } catch (e) {
+        console.error(e);
+        alert("上傳失敗");
+    }
+
+    fileInput.value = '';
     loadFiles(currentFolderId); // 重新載入
 }
+
+// ★★★ 刪除優化 (改用 showConfirmModal) ★★★
 async function deleteFile(fileId, event) {
     if (event) event.stopPropagation();
-    if (!confirm('確定刪除?')) return;
-    const fd = new FormData(); fd.append('file_id', fileId); fd.append('folder_id', currentFolderId || 'root');
-    await fetch('/api/drive/delete', { method: 'POST', body: fd });
-    loadFiles(currentFolderId);
+
+    // 使用全域彈窗 (定義在 index.html)
+    showConfirmModal('刪除檔案', '確定要永久刪除此檔案嗎？', async () => {
+        const c = document.getElementById('file-container');
+        c.style.opacity = '0.5'; // 視覺回饋：變暗
+
+        const fd = new FormData();
+        fd.append('file_id', fileId);
+        fd.append('folder_id', currentFolderId || 'root');
+
+        await fetch('/api/drive/delete', { method: 'POST', body: fd });
+
+        c.style.opacity = '1';
+        loadFiles(currentFolderId);
+
+        // 重置預覽區
+        document.getElementById('preview-area').innerHTML = `
+            <div class="preview-placeholder">
+                <i class="fa-regular fa-file" style="font-size:4rem; opacity:0.3; margin-bottom:15px;"></i>
+                <p>點選檔案以檢視預覽</p>
+            </div>`;
+    });
 }
 
-function getFileIconClass(mime) {
-    if (mime.includes('folder')) return 'fa-solid fa-folder';
-    if (mime.includes('image')) return 'fa-solid fa-image';
-    if (mime.includes('pdf')) return 'fa-solid fa-file-pdf';
-    if (mime.includes('spreadsheet') || mime.includes('excel')) return 'fa-solid fa-file-excel';
-    if (mime.includes('document') || mime.includes('word')) return 'fa-solid fa-file-word';
-    if (mime.includes('video')) return 'fa-solid fa-file-video';
-    if (mime.includes('audio')) return 'fa-solid fa-file-audio';
-    if (mime.includes('zip') || mime.includes('compressed')) return 'fa-solid fa-file-zipper';
-    return 'fa-solid fa-file';
-}
-function getFileIconColor(mime) {
-    if (mime.includes('folder')) return '#ffd666';
-    if (mime.includes('image')) return '#b37feb';
-    if (mime.includes('pdf')) return '#ff7875';
-    if (mime.includes('spreadsheet') || mime.includes('excel')) return '#73d13d';
-    if (mime.includes('document') || mime.includes('word')) return '#40a9ff';
-    if (mime.includes('video')) return '#ff85c0';
-    if (mime.includes('audio')) return '#ffc069';
-    return '#888';
+function getIconUrl(mime, name) {
+    const base = 'https://cdn.jsdelivr.net/gh/vscode-icons/vscode-icons/icons/';
+    if (mime.includes('folder')) return `${base}default_folder.svg`;
+    const ext = name.split('.').pop().toLowerCase();
+    const map = { 'pdf': 'file_type_pdf.svg', 'doc': 'file_type_word.svg', 'docx': 'file_type_word.svg', 'xls': 'file_type_excel.svg', 'xlsx': 'file_type_excel.svg', 'ppt': 'file_type_powerpoint.svg', 'txt': 'file_type_text.svg', 'zip': 'file_type_zip.svg', 'jpg': 'file_type_image.svg', 'png': 'file_type_image.svg', 'mp3': 'file_type_audio.svg', 'mp4': 'file_type_video.svg', 'py': 'file_type_python.svg', 'js': 'file_type_js.svg', 'html': 'file_type_html.svg', 'css': 'file_type_css.svg' };
+    return map[ext] ? `${base}${map[ext]}` : `${base}default_file.svg`;
 }

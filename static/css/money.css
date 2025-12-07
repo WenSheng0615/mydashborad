@@ -1,6 +1,5 @@
-/* money.css - v3.0 Top Stats */
+/* money.css - 變數化版 */
 
-/* 1. 頂部數據看板 (Hero Section) */
 .money-hero-section {
     display: flex;
     gap: 20px;
@@ -9,30 +8,27 @@
 
 .hero-card {
     flex: 1;
-    background: #1e1e1e;
+    background: var(--card-bg);
     padding: 25px;
     border-radius: 16px;
-    border: 1px solid #333;
+    border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .hero-card:hover {
     transform: translateY(-3px);
-    border-color: #555;
+    border-color: var(--accent);
 }
 
 .hero-label {
     font-size: 0.9rem;
-    color: #888;
+    color: var(--text-sub);
     margin-bottom: 8px;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 1px;
 }
 
 .hero-value {
@@ -40,19 +36,6 @@
     font-weight: bold;
 }
 
-.hero-card.income .hero-value {
-    color: #73d13d;
-}
-
-.hero-card.expense .hero-value {
-    color: #ff7875;
-}
-
-.hero-card.balance .hero-value {
-    color: #40a9ff;
-}
-
-/* 2. 區塊與標題 */
 .section-block {
     margin-bottom: 40px;
 }
@@ -63,12 +46,11 @@
     margin-bottom: 15px;
     border-left: 4px solid var(--accent);
     padding-left: 10px;
-    color: white;
+    color: var(--text-main);
 }
 
-/* 3. Notion Table */
 .notion-table {
-    border: 1px solid #333;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     overflow: hidden;
     font-size: 0.9rem;
@@ -76,10 +58,11 @@
 
 .nt-row {
     display: flex;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--border-color);
     transition: 0.1s;
     align-items: center;
     height: 45px;
+    color: var(--text-main);
 }
 
 .nt-row:last-child {
@@ -87,24 +70,24 @@
 }
 
 .nt-row:hover {
-    background: #252525;
+    background: var(--input-bg);
 }
 
 .nt-header {
-    background: #1e1e1e;
-    color: #888;
+    background: var(--card-bg);
+    color: var(--text-sub);
     font-weight: bold;
     font-size: 0.85rem;
     height: 40px;
 }
 
 .input-row {
-    background: #222;
+    background: var(--input-bg);
 }
 
 .nt-cell {
     padding: 0 12px;
-    border-right: 1px solid #333;
+    border-right: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -117,103 +100,23 @@
     border-right: none;
 }
 
-/* 4. 輸入框美化 (移除箭頭) */
 .table-input {
     width: 100%;
     background: transparent;
     border: none;
-    color: white;
+    color: var(--text-main);
     outline: none;
     height: 100%;
     font-size: 0.9rem;
 }
 
-.table-input:focus {
-    border-bottom: 2px solid var(--accent);
-}
-
 .modal-input {
     width: 100%;
-    background: #333;
-    border: 1px solid #444;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
     padding: 10px;
     border-radius: 6px;
-    color: white;
+    color: var(--text-main);
     outline: none;
     box-sizing: border-box;
-}
-
-/* 移除 Number Input 的上下箭頭 */
-.num-input::-webkit-outer-spin-button,
-.num-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-.num-input {
-    -moz-appearance: textfield;
-}
-
-/* 5. 標籤與按鈕 */
-.status-badge {
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.status-badge.normal {
-    color: #73d13d;
-    background: rgba(115, 209, 61, 0.1);
-}
-
-.status-badge.warning {
-    color: #faad14;
-    background: rgba(250, 173, 20, 0.1);
-}
-
-.status-badge.over {
-    color: #ff4d4f;
-    background: rgba(255, 77, 79, 0.1);
-}
-
-.dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.tag {
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-}
-
-.tag.income {
-    color: #73d13d;
-    border: 1px solid #73d13d;
-}
-
-.tag.expense {
-    color: #ff7875;
-    border: 1px solid #ff7875;
-}
-
-.tag-gray {
-    background: #333;
-    color: #aaa;
-}
-
-.action-icon {
-    cursor: pointer;
-    color: #666;
-    transition: 0.2s;
-}
-
-.action-icon:hover {
-    color: var(--accent);
-    transform: scale(1.1);
 }

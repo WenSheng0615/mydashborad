@@ -1,12 +1,14 @@
-/* chat.css */
-
+/* chat.css - 變數化版 */
 .chat-container {
     display: flex;
     flex-direction: column;
     height: 100%;
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
 }
 
-/* 訊息顯示區 */
 .chat-messages {
     flex: 1;
     overflow-y: auto;
@@ -16,47 +18,44 @@
     gap: 15px;
 }
 
-/* 訊息氣泡 */
 .msg-bubble {
-    max-width: 80%;
     padding: 12px 16px;
     border-radius: 16px;
-    position: relative;
-    animation: popIn 0.3s;
+    border-bottom-right-radius: 4px;
+    background: var(--accent);
+    color: white;
+    /* 氣泡維持亮色底白字比較好看，或可用變數 */
     word-break: break-all;
     line-height: 1.5;
+    font-size: 1rem;
+    position: relative;
 }
 
-/* 為了區分雖然都是自己傳的，我們統一樣式 */
-.msg-bubble {
-    align-self: flex-end;
-    /* 靠右 */
-    background: #007bff;
-    /* 藍色 */
-    color: white;
-    border-bottom-right-radius: 4px;
-}
-
-.msg-bubble.link {
-    background: #2a2a2a;
-    border: 1px solid #444;
-    color: #40a9ff;
+.msg-bubble.link-card {
+    background: var(--input-bg);
+    border-color: var(--border-color);
+    color: var(--accent);
     cursor: pointer;
 }
 
-.msg-bubble.link:hover {
-    border-color: #40a9ff;
-    text-decoration: underline;
+.msg-bubble.link-card:hover {
+    background: var(--bg-hover);
+}
+
+.msg-bubble.text-card {
+    background: var(--input-bg);
+    border-color: var(--border-color);
+    color: var(--text-main);
 }
 
 .msg-time {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     opacity: 0.6;
     text-align: right;
-    margin-top: 5px;
+    margin-top: 4px;
+    color: var(--text-sub);
 }
 
-/* 輸入區 */
 .chat-input-area {
     padding: 15px;
     background: var(--card-bg);
@@ -70,25 +69,8 @@
     flex: 1;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
-    color: white;
-    padding: 12px;
-    border-radius: 20px;
+    color: var(--text-main);
+    padding: 12px 15px;
+    border-radius: 25px;
     outline: none;
-    transition: 0.2s;
-}
-
-.chat-input:focus {
-    border-color: var(--accent);
-}
-
-@keyframes popIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
