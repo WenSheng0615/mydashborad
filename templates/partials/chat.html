@@ -1,0 +1,26 @@
+<div id="view-chat" class="app-view">
+    <div class="app-header">
+        <h1 class="app-title"><i class="fa-solid fa-comments"></i> Chat & Drop</h1>
+        <div class="user-placeholder"></div>
+    </div>
+
+    <div class="chat-container"
+        style="background:var(--card-bg); border-radius:16px; border:1px solid var(--border-color);">
+
+        <div id="chat-messages" class="chat-messages">
+            <p style="text-align:center; color:#666; margin-top:50px;">
+                <i class="fa-solid fa-paper-plane" style="font-size:3rem; margin-bottom:10px;"></i><br>
+                跨裝置傳送門<br>在這裡貼上文字或網址
+            </p>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="輸入訊息..."
+                onkeyup="if(event.key==='Enter') sendChat()">
+            <button class="btn-tool" style="width:50px; background:var(--accent); color:white; border-radius:50%;"
+                onclick="sendChat()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>

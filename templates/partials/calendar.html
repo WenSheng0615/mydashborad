@@ -1,0 +1,46 @@
+<div id="view-calendar" class="app-view">
+    <div class="app-header">
+        <h1 class="app-title"><i class="fa-solid fa-calendar-days"></i> Calendar</h1>
+        <div class="user-placeholder"></div>
+    </div>
+
+    <div class="calendar-layout">
+        <div class="calendar-main">
+            <div class="calendar-header">
+                <h2 id="cal-month-title" style="margin:0; font-size:1.5rem;">Loading...</h2>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-tool" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="btn-tool" onclick="goToToday()" style="width:auto; padding:0 15px;">今天</button>
+                    <button class="btn-tool" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="weekdays-row">
+                <div>SUN</div>
+                <div>MON</div>
+                <div>TUE</div>
+                <div>WED</div>
+                <div>THU</div>
+                <div>FRI</div>
+                <div>SAT</div>
+            </div>
+
+            <div id="calendar-grid" class="days-grid-area"></div>
+        </div>
+
+        <div class="calendar-sidebar">
+            <h3 id="selected-date-title"
+                style="margin:0 0 15px 0; border-bottom:2px solid #e63946; padding-bottom:10px;">今日行程</h3>
+
+            <div style="background:#252525; padding:15px; border-radius:10px; margin-bottom:15px;">
+                <input type="text" id="new-event-input" placeholder="輸入事項..."
+                    style="width:100%; background:#333; border:1px solid #444; color:white; padding:8px; border-radius:6px; margin-bottom:8px; box-sizing:border-box; outline:none;">
+                <button class="btn-tool"
+                    style="width:100%; background:#e63946; color:white; border-radius:6px; height:36px;"
+                    onclick="addEvent()">新增</button>
+            </div>
+
+            <div id="event-list" class="event-list-container"></div>
+        </div>
+    </div>
+</div>

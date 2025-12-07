@@ -1,0 +1,85 @@
+.kanban-board {
+    display: flex;
+    gap: 15px;
+    height: 100%;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.kanban-column {
+    flex: 1;
+    min-width: 250px;
+    background: #1e1e1e;
+    border-radius: 12px;
+    border: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.column-header {
+    padding: 12px;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 1px solid #333;
+}
+
+.status-todo {
+    border-top: 4px solid #ffc107;
+    color: #ffc107;
+}
+
+.status-doing {
+    border-top: 4px solid #40a9ff;
+    color: #40a9ff;
+}
+
+.status-done {
+    border-top: 4px solid #73d13d;
+    color: #73d13d;
+}
+
+.task-list-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-card {
+    background: #2a2a2a;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    position: relative;
+}
+
+.task-card:hover {
+    background: #333;
+}
+
+.task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.btn-move {
+    background: transparent;
+    border: 1px solid #555;
+    color: #aaa;
+    border-radius: 4px;
+    padding: 2px 6px;
+    cursor: pointer;
+    font-size: 0.7rem;
+}
+
+.btn-move:hover {
+    border-color: white;
+    color: white;
+}
