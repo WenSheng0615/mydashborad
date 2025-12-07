@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow OS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/static/css/drive.css?v=301">
+    <link rel="stylesheet" href="/static/css/music.css?v=301">
+    <link rel="stylesheet" href="/static/css/calendar.css?v=301">
+    <link rel="stylesheet" href="/static/css/notes.css?v=301">
+    <link rel="stylesheet" href="/static/css/tasks.css?v=301">
+    <link rel="stylesheet" href="/static/css/money.css?v=301">
+    <link rel="stylesheet" href="/static/css/chat.css?v=999">
+
+    <style>
+        /* === 全局基礎 === */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #e63946;
+            --text-main: #ffffff;
+            --text-sub: #b0b0b0;
+            --border-color: #333;
+            --input-bg: #2a2a2a;
+        }
+
+        body {
+            margin: 0;
+            background-color: #121212 !important;
+            color: #fff !important;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 3px;
+        }
+
+        /* === 側邊欄 (預設隱藏) === */
+        #sidebar {
+            width: 80px;
+            background: #000;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            /* 關鍵：定位與隱藏 */
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        #sidebar.active {
+            transform: translateX(0);
+        }
+
+        .nav-item {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #888;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #333;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+        }
+
+        .home-btn {
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        /* === 啟動器 (Launcher) === */
+        #launcher {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 30px;
+            padding: 80px;
+            box-sizing: border-box;
+            background: var(--bg-color);
+            z-index: 50;
+            transition: 0.3s;
+        }
+
+        #launcher.hidden {
+            transform: scale(1.1);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .app-icon-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .app-icon-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            background: #252525;
+        }
+
+        /* ★ 強制所有圖示為紅色 ★ */
+        .app-icon-card i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #e63946 !important;
+        }
+
+        .app-icon-card span {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* === 工作區 === */
+        #workspace {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            width: 100%;
+            transition: margin-left 0.3s;
+            /* 配合側邊欄推擠效果 */
+        }
+
+        /* 當側邊欄出現時，工作區往右推，避免擋住內容 */
+        #sidebar.active+#workspace {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+        }
+
+        .app-view {
+            display: none;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            flex-direction: column;
+            background-color: var(--bg-color) !important;
+            width: 100%;
+        }
+
+        .app-view.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            margin: 0;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1e1e1e;
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            cursor: pointer;
+        }
+
+        .user-badge img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .btn-tool {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #333;
+            color: #ccc;
+            transition: 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .btn-tool:hover {
+            background: #e63946;
+            color: white;
+        }
+
+        /* 彈窗樣式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-box {
+            background: #1e1e1e;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #444;
+            width: 350px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
+            text-align: center;
+        }
+
+        .btn-modal {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+
+        .btn-confirm {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #333;
+            color: #ccc;
+        }
+
+        .custom-select {
+            background-color: #333;
+            color: white;
+            border: 1px solid #444;
+            padding: 8px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        /* =========================================
+   📱 手機版響應式設定 (Mobile Responsive)
+   當螢幕寬度小於 768px (平板/手機) 時生效
+   ========================================= */
+        @media (max-width: 768px) {
+
+            /* 1. 全局佈局：改為上下排列 (內容在上，選單在下) */
+            body {
+                flex-direction: column-reverse;
+                /* 反轉：Sidebar 變 Footer */
+            }
+
+            /* 2. 側邊欄變底部導航 (Bottom Bar) */
+            #sidebar {
+                width: 100%;
+                height: 60px;
+                /* 固定高度 */
+                flex-direction: row;
+                /* 橫向排列 */
+                justify-content: space-around;
+                /* 平均分散 */
+                padding: 0;
+                border-right: none;
+                border-top: 1px solid #333;
+                position: relative;
+                transform: none !important;
+                /* 取消滑動隱藏 */
+                z-index: 9999;
+                background: #000;
+            }
+
+            /* 調整按鈕大小與間距 */
+            .nav-item {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                border-radius: 0;
+                font-size: 1.4rem;
+                /* 圖示放大好點擊 */
+            }
+
+            .nav-item.active {
+                box-shadow: inset 0 4px 0 var(--accent);
+                /* 改為上方亮條 */
+            }
+
+            .home-btn {
+                margin: 0;
+                /* 移除底部推擠 */
+                display: none;
+                /* 手機版首頁按鈕通常藏在 Logo 或不需要 */
+            }
+
+            /* 3. 工作區 (Workspace) 填滿上方 */
+            #workspace {
+                width: 100%;
+                height: calc(100vh - 60px);
+                /* 扣掉底部導航高度 */
+                margin: 0 !important;
+                /* 強制移除左邊距 */
+            }
+
+            /* 修正 App 視窗 */
+            .app-view {
+                padding: 10px;
+                /* 減少內距 */
+            }
+
+            .app-header {
+                margin-bottom: 10px;
+            }
+
+            .app-title {
+                font-size: 1.4rem;
+                /* 標題縮小 */
+            }
+
+            /* 4. 啟動器 (Launcher) 變 2 欄 */
+            #launcher {
+                grid-template-columns: 1fr 1fr;
+                /* 2 欄 */
+                grid-template-rows: auto;
+                padding: 40px 20px;
+                gap: 15px;
+                overflow-y: auto;
+                height: calc(100vh - 60px);
+            }
+
+            .app-icon-card {
+                height: 120px;
+            }
+
+            .app-icon-card i {
+                font-size: 2.5rem;
+                margin-bottom: 10px;
+            }
+
+            /* 5. 各個 App 的內部佈局調整 */
+
+            /* [Music] 音樂改為單欄 */
+            .music-layout {
+                flex-direction: column;
+                overflow-y: auto;
+                /* 允許整頁捲動 */
+                gap: 20px;
+            }
+
+            .now-playing {
+                max-width: 100%;
+                /* 填滿寬度 */
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+
+            .playlist-side {
+                flex: 1;
+                /* 剩下的空間給歌單 */
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+
+            /* [Drive] 雲端改為單欄 */
+            .drive-layout {
+                flex-direction: column;
+            }
+
+            .drive-sidebar {
+                display: none;
+                /* 手機版太擠，暫時隱藏右側預覽窗格 */
+                /* 或者改成 width: 100%; height: auto; 放在最下面 */
+            }
+
+            .grid-files {
+                grid-template-columns: repeat(3, 1fr);
+                /* 手機顯示 3 欄檔案 */
+                gap: 10px;
+            }
+
+            .search-wrapper {
+                margin: 0 10px;
+            }
+
+            /* 縮小搜尋框邊距 */
+
+            /* [Calendar] 行事曆改為單欄 */
+            .calendar-layout {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+
+            .calendar-sidebar {
+                min-width: 100%;
+                /* 填滿 */
+                height: 300px;
+                /* 固定高度 */
+            }
+
+            /* [Money & Notes] 表格與網格調整 */
+            .money-layout {
+                flex-direction: column;
+            }
+
+            .money-panel {
+                max-width: 100%;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            /* 筆記變 2 欄 */
+
+            /* 彈窗 (Modal) 調整 */
+            .modal-box {
+                width: 90%;
+                /* 寬度 90% */
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modal-title" style="margin-top:0;">確認</h3>
+            <p id="modal-desc" style="color:#aaa;margin-bottom:20px;">內容</p>
+            <div><button class="btn-modal btn-cancel" onclick="closeModal()">取消</button><button
+                    class="btn-modal btn-confirm" id="modal-confirm-btn">確定</button></div>
+        </div>
+    </div>
+
+    <div id="note-modal" class="modal-overlay">
+        <div class="modal-box" style="width:400px; text-align:left;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:15px;">
+                <h3 style="margin:0;">新增筆記</h3><button class="btn-tool" style="width:30px;height:30px;"
+                    onclick="closeNoteModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:10px;"><select id="modal-note-color"
+                    style="background:#333;color:white;border:1px solid #444;padding:8px;border-radius:6px;outline:none;">
+                    <option value="yellow">🟡 黃色</option>
+                    <option value="blue">🔵 藍色</option>
+                    <option value="green">🟢 綠色</option>
+                    <option value="pink">🔴 紅色</option>
+                </select><input type="text" id="modal-note-title" placeholder="標題"
+                    style="flex:1;background:#2a2a2a;border:1px solid #444;padding:8px;border-radius:6px;color:white;outline:none;">
+            </div><textarea id="modal-note-desc" placeholder="內容..."
+                style="width:100%;height:100px;background:#2a2a2a;border:1px solid #444;padding:10px;color:#ddd;resize:none;box-sizing:border-box;"></textarea><button
+                class="btn-modal btn-confirm" style="width:100%;margin-top:15px;" onclick="submitNote()">儲存</button>
+        </div>
+    </div>
+
+    <div id="launcher">
+        <div class="app-icon-card" onclick="openApp('music')"><i class="fa-solid fa-music"></i><span>Music</span></div>
+        <div class="app-icon-card" onclick="openApp('drive')"><i
+                class="fa-brands fa-google-drive"></i><span>Drive</span></div>
+        <div class="app-icon-card" onclick="openApp('notes')"><i class="fa-solid fa-note-sticky"></i><span>Notes</span>
+        </div>
+        <div class="app-icon-card" onclick="openApp('calendar')"><i
+                class="fa-solid fa-calendar-days"></i><span>Calendar</span></div>
+        <div class="app-icon-card" onclick="openApp('tasks')"><i class="fa-solid fa-check-double"></i><span>Tasks</span>
+        </div>
+        <div class="app-icon-card" onclick="openApp('money')"><i class="fa-solid fa-wallet"></i><span>Money</span></div>
+        <div class="app-icon-card" onclick="openApp('chat')"><i class="fa-solid fa-comments"></i><span>Chat</span></div>
+        <div class="app-icon-card" onclick="openApp('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span>
+        </div>
+    </div>
+
+    <nav id="sidebar">
+        <div class="nav-item" id="nav-music" onclick="openApp('music')"><i class="fa-solid fa-music"></i></div>
+        <div class="nav-item" id="nav-drive" onclick="openApp('drive')"><i class="fa-brands fa-google-drive"></i></div>
+        <div class="nav-item" id="nav-notes" onclick="openApp('notes')"><i class="fa-solid fa-note-sticky"></i></div>
+        <div class="nav-item" id="nav-calendar" onclick="openApp('calendar')"><i class="fa-solid fa-calendar-days"></i>
+        </div>
+        <div class="nav-item" id="nav-tasks" onclick="openApp('tasks')"><i class="fa-solid fa-check-double"></i></div>
+        <div class="nav-item" id="nav-money" onclick="openApp('money')"><i class="fa-solid fa-wallet"></i></div>
+        <div class="nav-item" id="nav-settings" onclick="openApp('settings')"><i class="fa-solid fa-gear"></i></div>
+        <div class="nav-item home-btn" onclick="goHome()"><i class="fa-solid fa-th-large"></i></div>
+    </nav>
+
+    <main id="workspace">
+        {% include 'partials/music.html' %}
+        {% include 'partials/drive.html' %}
+        {% include 'partials/calendar.html' %}
+        {% include 'partials/notes.html' %}
+        {% include 'partials/tasks.html' %}
+        {% include 'partials/money.html' %}
+        {% include 'partials/chat.html' %}
+        <div id="view-settings" class="app-view">
+            <div class="app-header">
+                <h1>Settings</h1>
+            </div>
+        </div>
+        <div id="view-chat" class="app-view">
+            <div class="app-header">
+                <h1>Chat</h1>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/drive.js?v=301"></script>
+    <script src="/static/js/music.js?v=301"></script>
+    <script src="/static/js/calendar.js?v=301"></script>
+    <script src="/static/js/notes.js?v=301"></script>
+    <script src="/static/js/tasks.js?v=301"></script>
+    <script src="/static/js/money.js?v=301"></script>
+    <script src="/static/js/chat.js?v=999"></script>
+
+    <script>
+        let confirmCallback = null;
+        function showConfirmModal(title, desc, cb) { document.getElementById('modal-title').innerText = title; document.getElementById('modal-desc').innerText = desc; confirmCallback = cb; document.getElementById('confirm-modal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('confirm-modal').style.display = 'none'; confirmCallback = null; }
+        document.getElementById('modal-confirm-btn').onclick = () => { if (confirmCallback) confirmCallback(); closeModal(); };
+
+        function openApp(name) {
+            // 1. 隱藏 Launcher
+            document.getElementById('launcher').classList.add('hidden');
+            // 2. 顯示 Sidebar 和 Workspace
+            document.getElementById('sidebar').classList.add('active');
+            // 3. 切換 App View
+            document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            const view = document.getElementById('view-' + name);
+            const nav = document.getElementById('nav-' + name);
+            if (view) view.classList.add('active');
+            if (nav) nav.classList.add('active');
+
+            if (name === 'drive') applyFilters();
+            if (name === 'calendar') initCalendar();
+            if (name === 'notes') loadNotes();
+            if (name === 'tasks') loadTasks();
+            if (name === 'money') loadMoney();
+        }
+
+        function goHome() {
+            // 1. 顯示 Launcher
+            document.getElementById('launcher').classList.remove('hidden');
+            // 2. 隱藏 Sidebar
+            document.getElementById('sidebar').classList.remove('active');
+            // 3. 隱藏所有 App View (雖然被蓋住但保持習慣)
+            document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+        }
+
+        async function updateAllUserStatus() {
+            try {
+                const res = await fetch('/api/auth/user'); const data = await res.json();
+                let html = data.logged_in ? `<div class="user-badge" onclick="logout()"><img src="${data.info.picture}"><span>${data.info.name}</span></div>` : `<button class="btn-tool" style="width:auto;padding:0 15px;" onclick="checkLogin(true)">登入</button>`;
+                document.querySelectorAll('.user-placeholder').forEach(el => el.innerHTML = html);
+            } catch (e) { }
+        }
+        async function checkLogin(f = false) { if (f) { await fetch('/api/auth/login'); location.reload(); } else updateAllUserStatus(); }
+        async function logout() { showConfirmModal('登出', '確定登出?', async () => { await fetch('/api/auth/logout'); location.reload(); }); }
+        document.addEventListener('DOMContentLoaded', updateAllUserStatus);
+        var tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(tag);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,450 @@
+/* drive.css - v10.0 VSCode Icons */
+
+.drive-layout {
+    display: flex;
+    height: 100%;
+    gap: 20px;
+    overflow: hidden;
+}
+
+.drive-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.drive-sidebar {
+    width: 300px;
+    background: #1e1e1e;
+    border-left: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    padding: 20px;
+    overflow-y: auto;
+    transition: 0.3s;
+    flex-shrink: 0;
+}
+
+.drive-toolbar {
+    background: #1e1e1e;
+    padding: 15px 20px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #333;
+    margin-bottom: 15px;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.toolbar-left {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* 下拉選單 */
+select.custom-select {
+    appearance: none;
+    /* 移除預設樣式 */
+    -webkit-appearance: none;
+    /* Chrome/Safari */
+    -moz-appearance: none;
+    /* Firefox */
+
+    background-color: #2a2a2a !important;
+    /* 強制深灰底 */
+    color: white !important;
+    /* 強制白字 */
+    border: 1px solid #444;
+    padding: 8px 35px 8px 12px;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    height: 38px;
+
+    /* 自定義白色箭頭 SVG */
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 14px;
+}
+
+select.custom-select option {
+    background-color: #2a2a2a;
+    color: white;
+    padding: 10px;
+}
+
+.search-wrapper {
+    position: relative;
+    flex: 1;
+    max-width: 400px;
+    display: flex;
+    justify-content: center;
+}
+
+.search-wrapper input {
+    background: #2a2a2a;
+    border: 1px solid #444;
+    padding: 10px 15px 10px 40px;
+    border-radius: 20px;
+    color: white;
+    width: 100%;
+    outline: none;
+}
+
+.search-wrapper i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+}
+
+.btn-tool {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #333;
+    color: #ccc;
+    transition: 0.2s;
+    font-size: 1.1rem;
+}
+
+.btn-tool:hover {
+    background: #e63946;
+    color: white;
+}
+
+.btn-tool.active {
+    background: #eee;
+    color: #111;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background: #444;
+    margin: 0 5px;
+}
+
+.file-container-wrapper {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+    position: relative;
+}
+
+/* === Grid View (格狀) === */
+.grid-files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+    padding-bottom: 20px;
+}
+
+.grid-files .file-card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 12px;
+    height: 160px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: 0.2s;
+}
+
+.grid-files .file-card.selected {
+    border: 2px solid #e63946;
+    background: rgba(230, 57, 70, 0.1);
+}
+
+.grid-files .file-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.grid-files .file-icon-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #252525;
+    width: 100%;
+}
+
+/* ★ VSCode 圖示設定 ★ */
+.grid-files .file-icon-area img.file-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5));
+    /* 讓圖示浮起來 */
+}
+
+.grid-files .file-icon-area img.preview-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.8;
+}
+
+.grid-files .file-info {
+    padding: 10px;
+    background: #1e1e1e;
+    border-top: 1px solid #333;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.grid-files .file-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: white;
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* === List View (條列) === */
+.list-files {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.list-files .file-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 12px 20px;
+    background: #1e1e1e;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    height: auto;
+    transition: 0.2s;
+}
+
+.list-files .file-card:hover {
+    background: #2a2a2a;
+    border-color: #444;
+}
+
+.list-files .file-card.selected {
+    background: #333;
+    border-color: #e63946;
+}
+
+.list-files .file-icon-area {
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* 條列小圖示 */
+.list-files .file-icon-area img.file-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.list-files .file-icon-area img.preview-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.list-files .file-info {
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    overflow: hidden;
+    height: auto;
+}
+
+.list-files .file-name {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: white;
+    text-align: left;
+}
+
+/* 其他 */
+.trash-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: 0.2s;
+    cursor: pointer;
+    z-index: 5;
+}
+
+.trash-btn:hover {
+    background: #ff4d4f;
+}
+
+.file-card:hover .trash-btn {
+    opacity: 1;
+}
+
+.list-files .trash-btn {
+    position: static;
+    opacity: 0;
+    background: transparent;
+    color: #666;
+    margin-left: 10px;
+}
+
+.list-files .file-card:hover .trash-btn {
+    opacity: 1;
+    background: transparent;
+    color: #ff4d4f;
+}
+
+.preview-placeholder {
+    text-align: center;
+    color: #666;
+    margin-top: 100px;
+}
+
+.preview-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.preview-image-box {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.preview-image-box img {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+}
+
+.detail-label {
+    color: #888;
+}
+
+.detail-value {
+    color: white;
+    font-weight: 500;
+}
+
+.btn-preview-action {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: #e63946;
+    color: white;
+}
+
+.btn-secondary {
+    background: #333;
+    color: #ccc;
+}
+
+/* ... (上面保持不變) ... */
+
+/* === 雲端列表卷軸美化 (Scrollbar Styling) === */
+
+/* 針對列表容器 */
+.file-container-wrapper::-webkit-scrollbar {
+    width: 10px;
+    /* 寬度 */
+    height: 10px;
+    /* 水平寬度 */
+}
+
+/* 軌道 (背景) */
+.file-container-wrapper::-webkit-scrollbar-track {
+    background: #1e1e1e;
+    /* 跟卡片背景同色，讓它隱形 */
+    border-radius: 4px;
+}
+
+/* 拉桿 (本體) */
+.file-container-wrapper::-webkit-scrollbar-thumb {
+    background: #444;
+    /* 深灰色 */
+    border-radius: 5px;
+    /* 圓角 */
+    border: 2px solid #1e1e1e;
+    /* 加個邊框製造懸浮感 */
+    transition: background 0.2s;
+}
+
+/* 滑鼠移上去變亮 */
+.file-container-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #666;
+}
+
+/* 右下角角落 */
+.file-container-wrapper::-webkit-scrollbar-corner {
+    background: #1e1e1e;
+}
