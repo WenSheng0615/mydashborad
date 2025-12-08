@@ -3,88 +3,78 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FocusFlow OS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="/static/css/drive.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/music.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/calendar.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/notes.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/tasks.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/money.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/chat.css?v=25.0">
-    <link rel="stylesheet" href="/static/css/settings.css?v=25.0">
+    <link rel="stylesheet" href="/static/css/drive.css?v=999">
+    <link rel="stylesheet" href="/static/css/music.css?v=999">
+    <link rel="stylesheet" href="/static/css/calendar.css?v=999">
+    <link rel="stylesheet" href="/static/css/notes.css?v=999">
+    <link rel="stylesheet" href="/static/css/tasks.css?v=999">
+    <link rel="stylesheet" href="/static/css/money.css?v=999">
+    <link rel="stylesheet" href="/static/css/chat.css?v=999">
+    <link rel="stylesheet" href="/static/css/settings.css?v=999">
 
     <style>
-        /* === 1. 色彩系統核心 (Theme Engine) === */
+        /* === 1. 全局變數 === */
         :root {
-            /* 深色模式 (Dark Mode - Red) */
-            --bg-main: #121212;
-            --bg-card: #1e1e1e;
-            --bg-input: #2a2a2a;
+            /* 深色模式 */
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --sidebar-bg: #000000;
+            --accent: #e63946;
+            --text-main: #ffffff;
+            --text-sub: #b0b0b0;
+            --border-color: #333;
+            --input-bg: #2a2a2a;
             --bg-hover: #333333;
 
-            --text-main: #ffffff;
-            --text-sub: #a0a0a0;
-            --border: #333333;
-
-            /* ★ 關鍵顏色變數 ★ */
-            --accent: #e63946;
-            /* 主色 (紅) */
             --accent-dim: rgba(230, 57, 70, 0.15);
-            /* 背景淡色 (紅) */
             --accent-shadow: rgba(230, 57, 70, 0.4);
-            /* 陰影 (紅) */
-
             --today-bg: rgba(230, 57, 70, 0.15);
-
             --scroll-track: #1e1e1e;
             --scroll-thumb: #444;
             --range-bg: #404040;
         }
 
-        /* 淺色模式 (Light Mode - Blue) */
         body.light-mode {
-            --bg-main: #f2f4f7;
-            --bg-card: #ffffff;
-            --bg-input: #eef1f5;
-            --bg-hover: #e0e4e9;
+            /* 淺色模式 */
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --sidebar-bg: #ffffff;
+            --input-bg: #e4e6eb;
+            --border-color: #dbe0e6;
+            --bg-hover: #e4e6eb;
 
             --text-main: #1a1a1a;
             --text-sub: #65676b;
-            --border: #dbe0e6;
 
-            /* ★ 變數自動切換 ★ */
             --accent: #007bff;
-            /* 主色 (藍) */
             --accent-dim: rgba(0, 123, 255, 0.15);
-            /* 背景淡色 (藍) */
             --accent-shadow: rgba(0, 123, 255, 0.4);
-            /* 陰影 (藍) */
 
             --today-bg: rgba(0, 123, 255, 0.1);
-
             --scroll-track: #f0f0f0;
             --scroll-thumb: #bcc0c4;
             --range-bg: #d1d5db;
         }
 
-        /* === 2. 基礎設定 === */
         body {
             margin: 0;
-            background-color: var(--bg-main) !important;
+            background-color: var(--bg-color) !important;
             color: var(--text-main) !important;
-            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             height: 100vh;
             overflow: hidden;
             display: flex;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background 0.3s, color 0.3s;
         }
 
-        /* 捲軸樣式 */
+        /* 捲軸 */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
+            height: 4px;
         }
 
         ::-webkit-scrollbar-thumb {
@@ -92,15 +82,11 @@
             border-radius: 3px;
         }
 
-        ::-webkit-scrollbar-track {
-            background: var(--scroll-track);
-        }
-
-        /* 側邊欄 */
+        /* === 2. 側邊欄 (Sidebar) === */
         #sidebar {
             width: 80px;
-            background: var(--bg-card);
-            border-right: 1px solid var(--border);
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -112,7 +98,7 @@
             z-index: 100;
             transform: translateX(-100%);
             transition: transform 0.3s ease, background 0.3s;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
         }
 
         #sidebar.active {
@@ -134,75 +120,21 @@
         }
 
         .nav-item:hover {
-            background: var(--bg-input);
+            background: var(--bg-hover);
             color: var(--text-main);
         }
 
-        /* 側邊欄 active 也改用變數 */
         .nav-item.active {
             background: var(--accent);
             color: white;
             box-shadow: 0 4px 15px var(--accent-shadow);
         }
 
+        /* ★★★ 這裡調整了位置 (往上移) ★★★ */
         .home-btn {
             margin-top: auto;
-            margin-bottom: 40px;
-        }
-
-        /* 啟動器 */
-        #launcher {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-            gap: 30px;
-            padding: 80px;
-            box-sizing: border-box;
-            background: var(--bg-main);
-            z-index: 50;
-            transition: 0.3s;
-        }
-
-        #launcher.hidden {
-            transform: scale(1.1);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .app-icon-card {
-            background: var(--bg-card);
-            border-radius: 24px;
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-        }
-
-        .app-icon-card:hover {
-            transform: translateY(-8px);
-            border-color: var(--accent);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .app-icon-card i {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-            color: var(--accent) !important;
-        }
-
-        .app-icon-card span {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--text-main);
+            margin-bottom: 80px;
+            /* 原本 40px，改成 80px */
         }
 
         /* 工作區 */
@@ -211,10 +143,10 @@
             position: relative;
             display: flex;
             flex-direction: column;
-            background-color: var(--bg-main);
+            background-color: var(--bg-color);
             overflow: hidden;
             width: 100%;
-            transition: margin-left 0.3s, background-color 0.3s;
+            transition: margin-left 0.3s;
         }
 
         #sidebar.active+#workspace {
@@ -225,10 +157,10 @@
         .app-view {
             display: none;
             height: 100%;
-            padding: 25px;
+            padding: 20px;
             box-sizing: border-box;
             flex-direction: column;
-            background-color: var(--bg-main) !important;
+            background-color: var(--bg-color) !important;
             width: 100%;
         }
 
@@ -247,14 +179,68 @@
             }
         }
 
-        /* Header */
+        /* 啟動器 */
+        #launcher {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 30px;
+            padding: 80px;
+            box-sizing: border-box;
+            background: var(--bg-color);
+            z-index: 50;
+            transition: 0.3s;
+        }
+
+        #launcher.hidden {
+            transform: scale(1.1);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .app-icon-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .app-icon-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            background: var(--input-bg);
+        }
+
+        .app-icon-card i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--accent) !important;
+        }
+
+        .app-icon-card span {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Header & Modal */
         .app-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
             flex-shrink: 0;
         }
 
@@ -268,75 +254,51 @@
             margin: 0;
         }
 
-        .app-title i {
-            color: var(--accent);
-        }
-
         .user-badge {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: var(--bg-card);
+            background: var(--card-bg);
             padding: 6px 15px;
             border-radius: 20px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-color);
             cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .user-badge:hover {
-            border-color: var(--accent);
         }
 
         .user-badge img {
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             object-fit: cover;
         }
 
-        .user-badge span {
-            color: var(--text-main);
-            font-weight: 500;
-        }
-
-        /* 通用按鈕 */
         .btn-tool {
             width: 40px;
             height: 40px;
-            border-radius: 12px;
+            border-radius: 10px;
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-input);
+            background: var(--input-bg);
             color: var(--text-sub);
             transition: 0.2s;
             font-size: 1.1rem;
-            border: 1px solid transparent;
         }
 
         .btn-tool:hover {
             background: var(--accent);
             color: white;
-            border-color: var(--accent);
-            transform: translateY(-2px);
         }
 
-        .btn-tool.active {
-            background: var(--text-main);
-            color: var(--bg-main);
-        }
-
-        /* 彈窗樣式 */
         .modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.8);
             z-index: 999;
             display: none;
             align-items: center;
@@ -345,35 +307,23 @@
         }
 
         .modal-box {
-            background: var(--bg-card);
+            background: var(--card-bg);
             padding: 25px;
             border-radius: 16px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-color);
             width: 350px;
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
             text-align: center;
             color: var(--text-main);
         }
 
-        .modal-title {
-            color: var(--text-main);
-            margin-top: 0;
-            font-size: 1.5rem;
-        }
-
-        .modal-desc {
-            color: var(--text-sub);
-            margin-bottom: 20px;
-        }
-
         .btn-modal {
-            padding: 10px 25px;
-            border-radius: 10px;
+            padding: 8px 20px;
+            border-radius: 8px;
             border: none;
             cursor: pointer;
             font-weight: bold;
             margin: 0 5px;
-            transition: 0.2s;
         }
 
         .btn-confirm {
@@ -381,27 +331,212 @@
             color: white;
         }
 
-        .btn-confirm:hover {
-            filter: brightness(1.1);
-            transform: scale(1.05);
-        }
-
         .btn-cancel {
-            background: var(--bg-input);
+            background: var(--input-bg);
             color: var(--text-main);
-        }
-
-        .btn-cancel:hover {
-            background: var(--border);
         }
 
         .custom-select {
-            background-color: var(--bg-input);
+            background-color: var(--input-bg);
             color: var(--text-main);
-            border: 1px solid var(--border);
-            padding: 10px;
+            border: 1px solid var(--border-color);
+            padding: 8px;
             border-radius: 8px;
             outline: none;
+        }
+
+        /* =================================================================
+           📱 響應式設計 (Mobile/Tablet RWD)
+           ================================================================= */
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 100%;
+                height: 60px;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 0;
+                border-right: none;
+                border-top: 1px solid var(--border-color);
+                transform: translateY(100%);
+                transition: transform 0.3s ease;
+                background: var(--card-bg);
+            }
+
+            #sidebar.active {
+                transform: translateY(0);
+            }
+
+            .nav-item {
+                margin: 0;
+                height: 100%;
+                width: 100%;
+                border-radius: 0;
+                font-size: 1.3rem;
+            }
+
+            .nav-item.active {
+                box-shadow: inset 0 4px 0 var(--accent);
+                background: transparent;
+                color: var(--accent);
+            }
+
+            .home-btn {
+                display: none;
+            }
+
+            #sidebar.active+#workspace {
+                margin-left: 0;
+                width: 100%;
+                height: calc(100% - 60px);
+            }
+
+            #workspace {
+                width: 100%;
+                margin: 0;
+            }
+
+            .app-view {
+                padding: 10px;
+                overflow-y: auto;
+                padding-bottom: 70px;
+            }
+
+            #launcher {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 40px 20px;
+                gap: 15px;
+            }
+
+            .app-icon-card {
+                height: 110px;
+            }
+
+            .app-icon-card i {
+                font-size: 2.2rem;
+                margin-bottom: 10px;
+            }
+
+            .music-layout {
+                flex-direction: column;
+                overflow-y: auto;
+                gap: 20px;
+                height: auto;
+            }
+
+            .now-playing {
+                max-width: 100%;
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+
+            #player-art-container {
+                max-height: 250px;
+            }
+
+            .playlist-side {
+                flex: none;
+                height: auto;
+                border: none;
+                background: transparent;
+                padding: 0;
+                min-height: 400px;
+            }
+
+            .drive-layout {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .drive-sidebar {
+                display: none;
+            }
+
+            .grid-files {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .drive-toolbar {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 10px;
+            }
+
+            .search-wrapper {
+                order: 3;
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .calendar-layout {
+                flex-direction: column;
+                overflow-y: auto;
+                height: auto;
+            }
+
+            .calendar-sidebar {
+                min-width: 100%;
+                border: none;
+                background: transparent;
+                padding: 0;
+                margin-top: 20px;
+                min-height: 300px;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .kanban-board {
+                flex-direction: column;
+                overflow-x: hidden;
+                overflow-y: auto;
+                height: auto;
+            }
+
+            .kanban-column {
+                min-width: 100%;
+                margin-bottom: 15px;
+                height: auto;
+                min-height: 200px;
+            }
+
+            .money-hero-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .notion-table {
+                overflow-x: auto;
+            }
+
+            .nt-cell:nth-child(4),
+            .nt-cell:nth-child(5) {
+                display: none;
+            }
+
+            .chat-container {
+                border-radius: 12px;
+            }
+
+            .modal-box {
+                width: 90%;
+                max-width: 350px;
+                padding: 20px;
+            }
+
+            .app-title {
+                font-size: 1.4rem;
+            }
+
+            .user-badge span {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -415,6 +550,7 @@
                     class="btn-modal btn-confirm" id="modal-confirm-btn">確定</button></div>
         </div>
     </div>
+
     <div id="note-modal" class="modal-overlay">
         <div class="modal-box" style="width:450px; text-align:left;">
             <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
@@ -428,12 +564,13 @@
                     <option value="green">🟢 綠色</option>
                     <option value="pink">🔴 紅色</option>
                 </select><input type="text" id="modal-note-title" placeholder="標題"
-                    style="flex:2;background:var(--bg-input);border:1px solid var(--border);padding:10px;border-radius:8px;color:var(--text-main);outline:none;">
+                    style="flex:2;background:var(--input-bg);border:1px solid var(--border-color);padding:10px;border-radius:8px;color:var(--text-main);outline:none;">
             </div><textarea id="modal-note-desc" placeholder="內容..."
-                style="width:100%;height:150px;background:var(--bg-input);border:1px solid var(--border);padding:12px;color:var(--text-main);resize:none;box-sizing:border-box;border-radius:8px;"></textarea><button
+                style="width:100%;height:150px;background:var(--input-bg);border:1px solid var(--border-color);padding:12px;color:var(--text-main);resize:none;box-sizing:border-box;border-radius:8px;"></textarea><button
                 class="btn-modal btn-confirm" style="width:100%;margin-top:20px;" onclick="submitNote()">儲存</button>
         </div>
     </div>
+
     <div id="launcher">
         <div class="app-icon-card" onclick="openApp('music')"><i class="fa-solid fa-music"></i><span>Music</span></div>
         <div class="app-icon-card" onclick="openApp('drive')"><i
@@ -449,6 +586,7 @@
         <div class="app-icon-card" onclick="openApp('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span>
         </div>
     </div>
+
     <nav id="sidebar">
         <div class="nav-item" id="nav-music" onclick="openApp('music')"><i class="fa-solid fa-music"></i></div>
         <div class="nav-item" id="nav-drive" onclick="openApp('drive')"><i class="fa-brands fa-google-drive"></i></div>
@@ -461,6 +599,7 @@
         <div class="nav-item" id="nav-settings" onclick="openApp('settings')"><i class="fa-solid fa-gear"></i></div>
         <div class="nav-item home-btn" onclick="goHome()"><i class="fa-solid fa-th-large"></i></div>
     </nav>
+
     <main id="workspace">
         {% include 'partials/music.html' %}
         {% include 'partials/drive.html' %}
@@ -471,27 +610,34 @@
         {% include 'partials/chat.html' %}
         {% include 'partials/settings.html' %}
     </main>
-    <script src="/static/js/drive.js?v=501"></script>
-    <script src="/static/js/music.js?v=501"></script>
-    <script src="/static/js/calendar.js?v=501"></script>
-    <script src="/static/js/notes.js?v=501"></script>
-    <script src="/static/js/tasks.js?v=501"></script>
-    <script src="/static/js/money.js?v=501"></script>
-    <script src="/static/js/chat.js?v=501"></script>
-    <script src="/static/js/settings.js?v=501"></script>
+
+    <script src="/static/js/drive.js?v=999"></script>
+    <script src="/static/js/music.js?v=999"></script>
+    <script src="/static/js/calendar.js?v=999"></script>
+    <script src="/static/js/notes.js?v=999"></script>
+    <script src="/static/js/tasks.js?v=999"></script>
+    <script src="/static/js/money.js?v=999"></script>
+    <script src="/static/js/chat.js?v=999"></script>
+    <script src="/static/js/settings.js?v=999"></script>
+
     <script>
         let confirmCallback = null;
         function showConfirmModal(title, desc, cb) { document.getElementById('modal-title').innerText = title; document.getElementById('modal-desc').innerText = desc; confirmCallback = cb; document.getElementById('confirm-modal').style.display = 'flex'; }
         function closeModal() { document.getElementById('confirm-modal').style.display = 'none'; confirmCallback = null; }
         document.getElementById('modal-confirm-btn').onclick = () => { if (confirmCallback) confirmCallback(); closeModal(); };
+
         function openApp(name) {
             document.getElementById('launcher').classList.add('hidden');
             document.getElementById('sidebar').classList.add('active');
             document.getElementById('workspace').classList.add('active');
             document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            document.getElementById('view-' + name).classList.add('active');
-            document.getElementById('nav-' + name).classList.add('active');
+
+            const view = document.getElementById('view-' + name);
+            const nav = document.getElementById('nav-' + name);
+            if (view) view.classList.add('active');
+            if (nav) nav.classList.add('active');
+
             if (name === 'drive') applyFilters();
             if (name === 'calendar') initCalendar();
             if (name === 'notes') loadNotes();
@@ -499,11 +645,13 @@
             if (name === 'money') loadMoney();
             if (name === 'settings') initSettings();
         }
+
         function goHome() {
             document.getElementById('launcher').classList.remove('hidden');
             document.getElementById('sidebar').classList.remove('active');
             document.getElementById('workspace').classList.remove('active');
         }
+
         async function updateAllUserStatus() {
             try {
                 const res = await fetch('/api/auth/user'); const data = await res.json();
@@ -527,6 +675,7 @@
             updateAllUserStatus();
             if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
         });
+
         var tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(tag);
     </script>
 </body>

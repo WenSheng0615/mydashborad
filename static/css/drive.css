@@ -1,6 +1,5 @@
-/* drive.css - v23.0 Zero-Shift & Perfect Center */
+/* drive.css - v10.0 VSCode Icons */
 
-/* === 版面佈局 === */
 .drive-layout {
     display: flex;
     height: 100%;
@@ -15,11 +14,10 @@
     overflow: hidden;
 }
 
-/* 右側預覽區 */
 .drive-sidebar {
-    width: 320px;
-    background: var(--card-bg);
-    border-left: 1px solid var(--border-color);
+    width: 300px;
+    background: #1e1e1e;
+    border-left: 1px solid #333;
     display: flex;
     flex-direction: column;
     border-radius: 16px;
@@ -29,15 +27,14 @@
     flex-shrink: 0;
 }
 
-/* === 工具列 === */
 .drive-toolbar {
-    background: var(--card-bg);
-    padding: 12px 20px;
+    background: #1e1e1e;
+    padding: 15px 20px;
     border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border: 1px solid var(--border-color);
+    border: 1px solid #333;
     margin-bottom: 15px;
     gap: 15px;
     flex-shrink: 0;
@@ -52,21 +49,37 @@
 /* 下拉選單 */
 select.custom-select {
     appearance: none;
+    /* 移除預設樣式 */
     -webkit-appearance: none;
-    background-color: var(--input-bg) !important;
-    color: var(--text-main) !important;
-    border: 1px solid var(--border-color);
-    padding: 8px 30px 8px 12px;
+    /* Chrome/Safari */
+    -moz-appearance: none;
+    /* Firefox */
+
+    background-color: #2a2a2a !important;
+    /* 強制深灰底 */
+    color: white !important;
+    /* 強制白字 */
+    border: 1px solid #444;
+    padding: 8px 35px 8px 12px;
     border-radius: 8px;
     outline: none;
     cursor: pointer;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    font-size: 0.9rem;
+    height: 38px;
+
+    /* 自定義白色箭頭 SVG */
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
     background-repeat: no-repeat;
     background-position: right 8px center;
     background-size: 14px;
 }
 
-/* 搜尋框 */
+select.custom-select option {
+    background-color: #2a2a2a;
+    color: white;
+    padding: 10px;
+}
+
 .search-wrapper {
     position: relative;
     flex: 1;
@@ -76,19 +89,13 @@ select.custom-select {
 }
 
 .search-wrapper input {
-    background-color: var(--input-bg) !important;
-    border: 1px solid var(--border-color);
+    background: #2a2a2a;
+    border: 1px solid #444;
     padding: 10px 15px 10px 40px;
     border-radius: 20px;
-    color: var(--text-main) !important;
+    color: white;
     width: 100%;
     outline: none;
-    transition: 0.3s;
-}
-
-.search-wrapper input:focus {
-    border-color: var(--accent);
-    background-color: var(--card-bg) !important;
 }
 
 .search-wrapper i {
@@ -96,10 +103,9 @@ select.custom-select {
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--text-sub);
+    color: #aaa;
 }
 
-/* 按鈕 */
 .btn-tool {
     width: 40px;
     height: 40px;
@@ -109,34 +115,26 @@ select.custom-select {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--input-bg);
-    color: var(--text-sub);
+    background: #333;
+    color: #ccc;
     transition: 0.2s;
     font-size: 1.1rem;
 }
 
 .btn-tool:hover {
-    background: var(--accent);
+    background: #e63946;
     color: white;
 }
 
 .btn-tool.active {
-    background: var(--accent) !important;
-    color: white !important;
-    border: 1px solid var(--accent);
-}
-
-.btn-tool:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    background: var(--input-bg);
-    color: var(--text-sub);
+    background: #eee;
+    color: #111;
 }
 
 .divider {
     width: 1px;
     height: 24px;
-    background: var(--border-color);
+    background: #444;
     margin: 0 5px;
 }
 
@@ -147,9 +145,7 @@ select.custom-select {
     position: relative;
 }
 
-/* =========================================
-   ★ 格狀檢視 (Grid View) ★
-   ========================================= */
+/* === Grid View (格狀) === */
 .grid-files {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -158,98 +154,75 @@ select.custom-select {
 }
 
 .grid-files .file-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    /* 預設 1px 邊框 */
+    background: #1e1e1e;
+    border: 1px solid #333;
     border-radius: 12px;
-    height: auto;
-    min-height: 160px;
+    height: 160px;
     display: flex;
     flex-direction: column;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    transition: 0.1s;
-    /* 確保內容置中 */
-    align-items: center;
-    justify-content: flex-start;
+    transition: 0.2s;
 }
 
-/* 懸停狀態 */
+.grid-files .file-card.selected {
+    border: 2px solid #e63946;
+    background: rgba(230, 57, 70, 0.1);
+}
+
 .grid-files .file-card:hover {
     transform: translateY(-4px);
-    background: var(--bg-hover) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-/* ★★★ 關鍵修復：選取狀態不改變 border-width，改用 box-shadow 模擬 ★★★ */
-/* 這樣內容就不會因為邊框變粗而往右/往下移 */
-.grid-files .file-card.selected {
-    border-color: var(--accent);
-    background: var(--bg-hover) !important;
-    /* 內陰影模擬加粗邊框，不佔空間 */
-    box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-/* 圖示區 */
 .grid-files .file-icon-area {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--input-bg);
+    background: #252525;
     width: 100%;
-    padding: 15px 0;
 }
 
+/* ★ VSCode 圖示設定 ★ */
 .grid-files .file-icon-area img.file-icon {
     width: 64px;
     height: 64px;
     object-fit: contain;
-    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.2));
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5));
+    /* 讓圖示浮起來 */
 }
 
 .grid-files .file-icon-area img.preview-thumb {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.9;
+    opacity: 0.8;
 }
 
-/* 檔名區 (絕對置中) */
 .grid-files .file-info {
     padding: 10px;
-    background: var(--card-bg);
-    border-top: 1px solid var(--border-color);
-    min-height: 45px;
+    background: #1e1e1e;
+    border-top: 1px solid #333;
+    height: 40px;
     display: flex;
     align-items: center;
-    /* 垂直置中 */
-    justify-content: center;
-    /* 水平置中 */
     width: 100%;
-    text-align: center;
-    /* 文字置中 */
 }
 
 .grid-files .file-name {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 500;
-    color: var(--text-main);
+    color: white;
     width: 100%;
-    /* 換行邏輯 */
-    white-space: normal;
-    word-break: break-word;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    text-align: center;
+    white-space: nowrap;
     overflow: hidden;
-    line-height: 1.3;
+    text-overflow: ellipsis;
 }
 
-
-/* =========================================
-   ★ 條列檢視 (List View) ★
-   ========================================= */
+/* === List View (條列) === */
 .list-files {
     display: flex;
     flex-direction: column;
@@ -260,31 +233,26 @@ select.custom-select {
     display: flex;
     flex-direction: row;
     align-items: center;
-    /* 垂直置中 */
-    padding: 10px 20px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    /* 預設 1px */
+    justify-content: flex-start;
+    padding: 12px 20px;
+    background: #1e1e1e;
     border-radius: 10px;
+    border: 1px solid transparent;
     cursor: pointer;
     height: auto;
-    min-height: 60px;
-    transition: 0.1s;
+    transition: 0.2s;
 }
 
 .list-files .file-card:hover {
-    background: var(--bg-hover) !important;
+    background: #2a2a2a;
+    border-color: #444;
 }
 
-/* ★★★ 關鍵修復：條列式選取狀態 ★★★ */
 .list-files .file-card.selected {
-    border-color: var(--accent);
-    background: var(--bg-hover) !important;
-    /* 內陰影模擬加粗 */
-    box-shadow: inset 0 0 0 1px var(--accent);
+    background: #333;
+    border-color: #e63946;
 }
 
-/* 圖示區 */
 .list-files .file-icon-area {
     width: 40px;
     height: 40px;
@@ -296,10 +264,12 @@ select.custom-select {
     flex-shrink: 0;
 }
 
+/* 條列小圖示 */
 .list-files .file-icon-area img.file-icon {
     width: 32px;
     height: 32px;
     object-fit: contain;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
 }
 
 .list-files .file-icon-area img.preview-thumb {
@@ -309,35 +279,69 @@ select.custom-select {
     object-fit: cover;
 }
 
-/* 檔名區 */
 .list-files .file-info {
     background: transparent;
     border: none;
     padding: 0;
     display: flex;
     align-items: center;
-    /* 垂直置中 */
     flex: 1;
-    height: 100%;
+    overflow: hidden;
+    height: auto;
 }
 
 .list-files .file-name {
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-weight: 500;
-    color: var(--text-main);
+    color: white;
     text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
+/* 其他 */
+.trash-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: 0.2s;
+    cursor: pointer;
+    z-index: 5;
+}
 
-/* =========================================
-   ★ 預覽區 (Preview) ★
-   ========================================= */
+.trash-btn:hover {
+    background: #ff4d4f;
+}
+
+.file-card:hover .trash-btn {
+    opacity: 1;
+}
+
+.list-files .trash-btn {
+    position: static;
+    opacity: 0;
+    background: transparent;
+    color: #666;
+    margin-left: 10px;
+}
+
+.list-files .file-card:hover .trash-btn {
+    opacity: 1;
+    background: transparent;
+    color: #ff4d4f;
+}
+
 .preview-placeholder {
     text-align: center;
-    color: var(--text-sub);
+    color: #666;
     margin-top: 100px;
 }
 
@@ -349,7 +353,7 @@ select.custom-select {
 
 .preview-image-box {
     width: 100%;
-    height: 250px;
+    aspect-ratio: 16/9;
     background: #000;
     border-radius: 12px;
     margin-bottom: 20px;
@@ -357,32 +361,11 @@ select.custom-select {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid var(--border-color);
 }
 
 .preview-image-box img {
     max-width: 100%;
     max-height: 100%;
-    object-fit: contain;
-}
-
-.preview-image-box i {
-    font-size: 6rem;
-    color: #555;
-}
-
-.preview-header {
-    font-size: 1.2rem;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 20px;
-    word-break: break-all;
-    color: var(--text-main);
-    line-height: 1.4;
-}
-
-.preview-details {
-    flex: 1;
 }
 
 .detail-row {
@@ -390,26 +373,17 @@ select.custom-select {
     justify-content: space-between;
     margin-bottom: 12px;
     font-size: 0.9rem;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid #333;
     padding-bottom: 8px;
-    align-items: flex-start;
 }
 
 .detail-label {
-    color: var(--text-sub);
-    min-width: 50px;
-    flex-shrink: 0;
-    margin-top: 2px;
+    color: #888;
 }
 
 .detail-value {
-    color: var(--text-main);
+    color: white;
     font-weight: 500;
-    text-align: right;
-    white-space: normal;
-    word-break: break-all;
-    max-width: 75%;
-    line-height: 1.4;
 }
 
 .btn-preview-action {
@@ -423,33 +397,54 @@ select.custom-select {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-size: 1rem;
 }
 
 .btn-primary {
-    background: var(--accent);
+    background: #e63946;
     color: white;
 }
 
 .btn-secondary {
-    background: var(--input-bg);
-    color: var(--text-main);
+    background: #333;
+    color: #ccc;
 }
 
-/* 捲軸美化 */
+/* ... (上面保持不變) ... */
+
+/* === 雲端列表卷軸美化 (Scrollbar Styling) === */
+
+/* 針對列表容器 */
 .file-container-wrapper::-webkit-scrollbar {
-    width: 8px;
+    width: 10px;
+    /* 寬度 */
+    height: 10px;
+    /* 水平寬度 */
 }
 
+/* 軌道 (背景) */
 .file-container-wrapper::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.file-container-wrapper::-webkit-scrollbar-thumb {
-    background: #444;
+    background: #1e1e1e;
+    /* 跟卡片背景同色，讓它隱形 */
     border-radius: 4px;
 }
 
+/* 拉桿 (本體) */
+.file-container-wrapper::-webkit-scrollbar-thumb {
+    background: #444;
+    /* 深灰色 */
+    border-radius: 5px;
+    /* 圓角 */
+    border: 2px solid #1e1e1e;
+    /* 加個邊框製造懸浮感 */
+    transition: background 0.2s;
+}
+
+/* 滑鼠移上去變亮 */
 .file-container-wrapper::-webkit-scrollbar-thumb:hover {
     background: #666;
+}
+
+/* 右下角角落 */
+.file-container-wrapper::-webkit-scrollbar-corner {
+    background: #1e1e1e;
 }

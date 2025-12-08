@@ -1,4 +1,4 @@
-/* notes.css - v25.0 Colored Backgrounds */
+/* notes.css */
 
 .notes-container {
     height: 100%;
@@ -18,10 +18,10 @@
     flex-shrink: 0;
 }
 
-/* === Grid View (格狀) === */
+/* === Grid View (格狀模式) === */
 .notes-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 15px;
     overflow-y: auto;
     padding-bottom: 20px;
@@ -29,49 +29,40 @@
 }
 
 .notes-grid .note-card {
-    /* 背景色由 JS 控制，這裡只設形狀 */
+    background: #1e1e1e;
     padding: 20px;
     border-radius: 12px;
     min-height: 100px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    /* 輕微邊框 */
-    /* border-left 由 JS 控制 */
-
-    transition: transform 0.2s, box-shadow 0.2s;
-    position: relative;
-    overflow: hidden;
-    color: #ffffff;
-    /* 確保文字是白的 */
+    border: 1px solid #333;
+    border-left-width: 5px;
+    transition: transform 0.2s;
 }
 
 .notes-grid .note-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    filter: brightness(1.1);
-    /* 懸停時稍微變亮 */
+    background: #252525;
 }
 
 .notes-grid .note-header {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .notes-grid .note-title {
     font-size: 1.1rem;
     font-weight: bold;
+    color: white;
     margin-bottom: 5px;
-    line-height: 1.3;
 }
 
 .notes-grid .note-desc {
-    font-size: 0.95rem;
-    opacity: 0.9;
+    font-size: 0.9rem;
+    color: #ccc;
     white-space: pre-wrap;
-    line-height: 1.5;
-    max-height: 150px;
+    line-height: 1.4;
+    max-height: 100px;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -82,10 +73,13 @@
     align-items: center;
     margin-top: 15px;
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    opacity: 0.6;
+    font-size: 0.8rem;
 }
 
-/* === List View (條列) === */
+
+/* === List View (條列模式) === */
 .notes-list {
     display: flex;
     flex-direction: column;
@@ -95,28 +89,27 @@
 }
 
 .notes-list .note-card {
-    /* 背景色由 JS 控制 */
-    padding: 12px 20px;
+    background: #1e1e1e;
+    padding: 15px 20px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    border: 1px solid #333;
+    border-left-width: 5px;
+    transition: background 0.2s;
     min-height: auto;
-    transition: filter 0.2s;
-    color: #ffffff;
 }
 
 .notes-list .note-card:hover {
-    filter: brightness(1.1);
+    background: #252525;
 }
 
 .notes-list .note-content-wrapper {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 15px;
     flex: 1;
     overflow: hidden;
 }
@@ -124,13 +117,14 @@
 .notes-list .note-title {
     font-size: 1.1rem;
     font-weight: bold;
+    color: white;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .notes-list .note-desc {
     font-size: 0.95rem;
-    opacity: 0.9;
+    color: #aaa;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -140,33 +134,9 @@
 .notes-list .note-footer {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 20px;
     margin-left: 20px;
-    opacity: 0.8;
+    opacity: 0.6;
+    font-size: 0.85rem;
     flex-shrink: 0;
-    border: none;
-    padding: 0;
-    margin-top: 0;
-}
-
-/* 通用元件 */
-.note-time {
-    font-size: 0.8rem;
-    opacity: 0.7;
-}
-
-.note-del-btn {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.7);
-    cursor: pointer;
-    font-size: 1rem;
-    padding: 5px;
-    border-radius: 50%;
-    transition: 0.2s;
-}
-
-.note-del-btn:hover {
-    color: #fff;
-    background: rgba(0, 0, 0, 0.2);
 }

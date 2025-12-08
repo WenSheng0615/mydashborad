@@ -70,15 +70,11 @@ async def read_root(request: Request):
     except: notes = ["資料庫連線中..."]
     return templates.TemplateResponse("index.html", {"request": request, "notes": notes})
 
-# main.py 的最後面
-
 if __name__ == "__main__":
-    # 檢查 ffmpeg
-    if not os.path.exists(os.path.join(BASE_DIR, 'ffmpeg.exe')):
-        print("⚠️ 警告：找不到 ffmpeg.exe，音樂串流可能會失敗！")
-        
+    # ... (前面的 ffmpeg 檢查保持不變) ...
+
     print("🚀 伺服器啟動中...")
-    print("手機請連線至 QR Code 顯示的網址 (需在同一 Wi-Fi)")
+    print("請在手機輸入電腦的 IP，例如: http://192.168.1.XX:8000")
     
-    # ★★★ 關鍵修改：改成 "0.0.0.0" ★★★
+    # ★★★ 關鍵修改：改成 0.0.0.0 ★★★
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
