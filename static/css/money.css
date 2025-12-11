@@ -1,4 +1,4 @@
-/* money.css - vFinal */
+/* money.css - vFinal Polished */
 
 .money-hero-section {
     display: flex;
@@ -135,6 +135,7 @@
     box-sizing: border-box;
 }
 
+/* ★★★ 修復：移除 Number Input 的上下箭頭 (無警告版) ★★★ */
 .num-input::-webkit-outer-spin-button,
 .num-input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -142,7 +143,10 @@
 }
 
 .num-input {
+    appearance: none;
+    /* 標準寫法 (消除警告) */
     -moz-appearance: textfield;
+    /* Firefox 專用 */
 }
 
 .status-badge {
