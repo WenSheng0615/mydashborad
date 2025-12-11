@@ -1,5 +1,11 @@
 let ws;
 
+if (!window.QRCode) {
+    const script = document.createElement('script');
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    document.head.appendChild(script);
+}
+
 document.addEventListener('DOMContentLoaded', initChat);
 
 function initChat() {
@@ -7,88 +13,167 @@ function initChat() {
     connectWebSocket();
 }
 
-// 1. 建立 WebSocket 連線
 function connectWebSocket() {
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    // 連線到後端 /api/chat/ws
     ws = new WebSocket(`${protocol}://${window.location.host}/api/chat/ws`);
-
-    ws.onmessage = function (event) {
-        // 收到 Redis 推播的訊息
-        const msg = JSON.parse(event.data);
-        renderMessage(msg);
+    ws.onmessage = (event) => {
+        const payload = JSON.parse(event.data);
+        if (payload.type === 'new_message') renderMessage(payload.data);
+        else if (payload.type === 'system' && payload.action === 'reload') loadChatHistory();
     };
-
-    ws.onclose = function () {
-        // 斷線重連機制
-        console.log("WS Disconnected. Retry in 3s...");
-        setTimeout(connectWebSocket, 3000);
-    };
+    ws.onclose = () => setTimeout(connectWebSocket, 3000);
 }
 
-// 2. 載入歷史紀錄
 async function loadChatHistory() {
     try {
         const res = await fetch('/api/chat/history');
         const data = await res.json();
         const container = document.getElementById('chat-messages');
+        container.innerHTML = '';
 
         if (data.messages && data.messages.length > 0) {
-            container.innerHTML = ''; // 清空預設畫面
-            data.messages.forEach(msg => {
-                renderMessage(msg, false); // false = 不滾動到底部(如果是歷史)
-            });
+            data.messages.forEach(msg => renderMessage(msg, false));
             scrollToBottom();
+        } else {
+            // ★ 修改：使用新的空狀態結構 ★
+            container.innerHTML = `
+                <div class="chat-empty-state">
+                    <div class="chat-empty-content">
+                        <div class="empty-icon"><i class="fa-solid fa-paper-plane"></i></div>
+                        <div class="empty-text">跨裝置傳送門</div>
+                        <div class="empty-sub">手機掃描 QR Code，即刻傳送文字與圖片</div>
+                        <button class="empty-btn" onclick="showQrCode()">
+                            <i class="fa-solid fa-qrcode"></i> 手機連線
+                        </button>
+                    </div>
+                </div>`;
         }
     } catch (e) { }
 }
 
-// 3. 發送訊息
 async function sendChat() {
     const input = document.getElementById('chat-input');
     const content = input.value.trim();
     if (!content) return;
+    input.value = '';
 
-    input.value = ''; // 立即清空
+    // 按鈕特效
+    const btn = document.querySelector('.btn-send');
+    btn.style.transform = "scale(0.9)";
+    setTimeout(() => btn.style.transform = "scale(1)", 150);
 
-    // 使用 HTTP POST 發送 (簡單穩定)
-    await fetch(`/api/chat/send?content=${encodeURIComponent(content)}`, {
-        method: 'POST'
-    });
-    // 不需要手動 render，因為 WebSocket 會推播回來
+    await fetch(`/api/chat/send?content=${encodeURIComponent(content)}`, { method: 'POST' });
 }
 
-// 4. 渲染訊息氣泡
 function renderMessage(msg, autoScroll = true) {
     const container = document.getElementById('chat-messages');
 
-    // 移除預設提示
-    if (container.querySelector('p')) container.innerHTML = '';
+    // 如果有空狀態元素，移除它
+    const emptyState = container.querySelector('.chat-empty-state');
+    if (emptyState) emptyState.remove();
 
-    const div = document.createElement('div');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'msg-wrapper';
 
-    // 判斷類型
-    if (msg.type === 'link') {
-        div.className = 'msg-bubble link';
-        div.innerHTML = `
-            <div style="display:flex; align-items:center; gap:10px;">
-                <i class="fa-solid fa-link"></i> 
-                <a href="${msg.content}" target="_blank" style="color:#40a9ff; text-decoration:none; word-break:break-all;">${msg.content}</a>
+    let contentHtml = '';
+    let bubbleClass = 'msg-bubble';
+
+    // 1. 圖片
+    if (msg.type === 'image') {
+        bubbleClass += ' image-card';
+        contentHtml = `<a href="${msg.content}" target="_blank"><img src="${msg.content}" class="chat-image" onload="scrollToBottom()"></a>`;
+    }
+    // 2. YouTube 影片
+    else if (getYTVideoId(msg.content)) {
+        bubbleClass += ' video-card';
+        const ytId = getYTVideoId(msg.content);
+        contentHtml = `
+            <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" class="yt-thumbnail">
+            <i class="fa-solid fa-circle-play play-icon"></i>
+        `;
+        wrapper.onclick = (e) => { if (!e.target.closest('.msg-actions')) window.open(msg.content, '_blank'); };
+    }
+    // 3. 連結
+    else if (msg.type === 'link') {
+        bubbleClass += ' link-card';
+        const imgHtml = msg.meta && msg.meta.image ? `<img src="${msg.meta.image}" style="width:40px; height:40px; border-radius:4px; object-fit:cover;">` : '<i class="fa-solid fa-link" style="font-size:1.5rem;"></i>';
+        const title = msg.meta ? msg.meta.title : msg.content;
+        let domain = '';
+        try { domain = new URL(msg.content).hostname; } catch (e) { }
+
+        contentHtml = `
+            ${imgHtml}
+            <div style="flex:1; overflow:hidden;">
+                <div style="font-weight:bold; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
+                <div class="link-domain">${domain}</div>
             </div>
-            <div class="msg-time">${msg.time}</div>`;
-        div.onclick = () => window.open(msg.content, '_blank');
-    } else {
-        div.className = 'msg-bubble';
-        div.innerHTML = `
-            ${msg.content}
-            <div class="msg-time">${msg.time}</div>`;
+            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.9rem; opacity:0.5;"></i>`;
+
+        wrapper.onclick = (e) => { if (!e.target.closest('.msg-actions')) window.open(msg.content, '_blank'); };
+    }
+    // 4. 文字
+    else {
+        bubbleClass += ' text-card';
+        contentHtml = `${msg.content}`;
+        // 複製按鈕
+        wrapper.innerHTML += `<button class="copy-btn" onclick="copyToClipboard('${encodeURIComponent(msg.content)}', this)" title="複製"><i class="fa-regular fa-copy"></i></button>`;
     }
 
-    container.appendChild(div);
+    const encodedContent = encodeURIComponent(msg.content);
+
+    // 組合 HTML
+    const inner = `
+        <div class="msg-actions">
+            <button class="msg-btn" onclick="openEditChatModal('${msg.id}', '${encodedContent}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="msg-btn del" onclick="deleteMessage('${msg.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="${bubbleClass}">
+            ${contentHtml}
+        </div>
+        <div class="msg-time">${msg.time}</div>
+    `;
+
+    if (msg.type === 'text') wrapper.innerHTML += inner; // 文字的複製按鈕已加，直接 append inner
+    else wrapper.innerHTML = inner;
+
+    container.appendChild(wrapper);
     if (autoScroll) scrollToBottom();
+}
+
+function getYTVideoId(url) {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
 }
 
 function scrollToBottom() {
     const container = document.getElementById('chat-messages');
     container.scrollTop = container.scrollHeight;
 }
+
+function copyToClipboard(text, btn) {
+    const decoded = decodeURIComponent(text);
+    navigator.clipboard.writeText(decoded).then(() => {
+        const icon = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check" style="color:var(--accent);"></i>';
+        setTimeout(() => btn.innerHTML = icon, 1500);
+    });
+}
+async function showQrCode() {
+    const modal = document.getElementById('qr-modal');
+    const container = document.getElementById('qrcode-container');
+    container.innerHTML = '<p style="color:#000;">取得 IP...</p>';
+    modal.style.display = 'flex';
+    try {
+        const res = await fetch('/api/chat/ip'); const data = await res.json();
+        container.innerHTML = '';
+        new QRCode(container, { text: data.url, width: 170, height: 170, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+        document.getElementById('qr-ip-text').innerText = data.url;
+    } catch (e) { container.innerHTML = '失敗'; }
+}
+function closeQrModal() { document.getElementById('qr-modal').style.display = 'none'; }
+async function deleteMessage(id) { showConfirmModal('刪除', '確定刪除？', async () => { const fd = new FormData(); fd.append('msg_id', id); await fetch('/api/chat/delete', { method: 'POST', body: fd }); }); }
+async function clearAllChat() { showConfirmModal('清空', '刪除所有紀錄？', async () => { await fetch('/api/chat/clear', { method: 'POST' }); }); }
+function openEditChatModal(id, content) { document.getElementById('edit-msg-id').value = id; document.getElementById('edit-msg-content').value = decodeURIComponent(content); document.getElementById('edit-chat-modal').style.display = 'flex'; }
+function closeEditChatModal() { document.getElementById('edit-chat-modal').style.display = 'none'; }
+async function submitEditChat() { const id = document.getElementById('edit-msg-id').value; const content = document.getElementById('edit-msg-content').value; if (!content.trim()) return; const fd = new FormData(); fd.append('msg_id', id); fd.append('new_content', content); await fetch('/api/chat/edit', { method: 'POST', body: fd }); closeEditChatModal(); }
